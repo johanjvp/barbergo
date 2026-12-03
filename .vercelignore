@@ -10,3 +10,4 @@ frontend/.angular/
 .git/
 *.log
 .env.vercel
+env.vercel

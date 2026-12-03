@@ -58,7 +58,7 @@
 }
 
 
-.admin-header > div:first-child {
+.admin-header > .header-title {
   display:
     flex;
 
@@ -126,34 +126,6 @@
 }
 
 
-.header-avatar {
-  display:
-    grid;
-
-  place-items:
-    center;
-
-  width:
-    34px;
-
-  height:
-    34px;
-
-  border-radius:
-    10px;
-
-  background:
-    var(--grad-primary);
-
-  color:
-    #ffffff;
-
-  font-size:
-    11px;
-
-  font-weight:
-    800;
-}
 
 
 /* ===================================================== */
@@ -194,3 +166,74 @@
 .admin-layout { background: var(--bg); }
 .admin-header { backdrop-filter: blur(12px); background: var(--glass) !important; border-bottom: 1px solid var(--border) !important; }
 .admin-content > * { animation: fade-up .5s var(--ease) both; }
+
+/* ===== menú del admin de barbería ===== */
+.menu-button { display: none; }
+.menu-backdrop { display: none; }
+
+.header-title { margin-right: auto; }
+
+@media (max-width: 900px) {
+  .menu-button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-right: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  app-shop-sidebar { display: none; }
+  app-shop-sidebar.open { display: block; position: relative; z-index: 100; }
+
+  .menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    border: 0;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .admin-header { padding: 0 16px; }
+  .admin-content { padding: 18px 12px; }
+}
+
+/* ===== barra superior: logo al inicio y cambio de tema ===== */
+.brand-home {
+  align-self: flex-start;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.brand-home:hover { color: var(--primary); }
+
+.theme-button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 18px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.theme-button:hover { border-color: var(--primary); color: var(--primary); }
+.theme-button app-icon { display: grid; animation: scale-in 0.3s var(--ease); }
+
+.brand-home:focus-visible,
+.theme-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

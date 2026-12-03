@@ -1,0 +1,115 @@
+<div class="shop-page">
+
+  <header>
+    <span class="eyebrow">Mi barbería</span>
+    <h1>Barberos</h1>
+    <p class="lead">Tu equipo, sus servicios, su agenda y sus horarios de trabajo.</p>
+  </header>
+
+  <nav class="chips" aria-label="Secciones">
+    <a class="chip" [class.active]="section === 'equipo'" routerLink="/admin/mi-barberia/barberos">Equipo</a>
+    <a class="chip" [class.active]="section === 'agenda'" routerLink="/admin/mi-barberia/barberos" [queryParams]="{ seccion: 'agenda' }">Agenda</a>
+    <a class="chip" [class.active]="section === 'horarios'" routerLink="/admin/mi-barberia/barberos" [queryParams]="{ seccion: 'horarios' }">Horarios</a>
+  </nav>
+
+  @if (message) { <div class="alert ok" role="status">{{ message }}</div> }
+  @if (error) { <div class="alert error" role="alert">{{ error }}</div> }
+
+  @if (loading) {
+
+    <div class="card state">Cargando barberos…</div>
+
+  } @else if (!barbers.length) {
+
+    <div class="card state">Tu barbería aún no tiene barberos registrados.</div>
+
+  } @else if (section === 'agenda') {
+
+    <app-shop-agenda [shopId]="shopId" [barbers]="barbers"></app-shop-agenda>
+
+  } @else if (section === 'equipo') {
+
+    <section class="team">
+      @for (barber of barbers; track barber.id) {
+
+        <article class="card" [class.inactive]="!barber.is_active">
+
+          <div class="barber-head">
+            <div class="avatar">{{ barber.first_name.slice(0, 1) }}{{ barber.last_name.slice(0, 1) }}</div>
+            <div>
+              <b>{{ barber.first_name }} {{ barber.last_name }}</b>
+              <small>{{ barber.phone || barber.email }}</small>
+              <small>{{ barber.month_bookings }} reservas este mes · {{ barber.service_ids.length }} servicios</small>
+            </div>
+            <span class="badge" [class.on]="barber.is_active">{{ barber.is_active ? 'Activo' : 'Inactivo' }}</span>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn" [attr.aria-expanded]="editingId === barber.id" (click)="edit(barber)">
+              {{ editingId === barber.id ? 'Cerrar' : 'Editar' }}
+            </button>
+            <button type="button" class="btn" [class.danger]="barber.is_active" [disabled]="saving" (click)="setActive(barber)">
+              {{ barber.is_active ? 'Desactivar' : 'Activar' }}
+            </button>
+          </div>
+
+          @if (editingId === barber.id) {
+            <div class="form">
+              <label>Descripción
+                <textarea rows="3" maxlength="1000" [(ngModel)]="draft.bio"></textarea>
+              </label>
+              <label>Años de experiencia
+                <input type="number" min="0" max="80" [(ngModel)]="draft.years_experience">
+              </label>
+              <label class="check">
+                <input type="checkbox" [(ngModel)]="draft.accepts_home_service">
+                Atiende a domicilio
+              </label>
+              <fieldset>
+                <legend>Servicios que realiza</legend>
+                @for (service of services; track service.id) {
+                  <label class="check">
+                    <input type="checkbox" [checked]="draft.service_ids.includes(service.id)"
+                           (change)="toggleService(service.id, $any($event.target).checked)">
+                    {{ service.name }}
+                  </label>
+                }
+              </fieldset>
+              <button type="button" class="btn primary" [disabled]="saving" (click)="save(barber)">Guardar cambios</button>
+            </div>
+          }
+
+        </article>
+
+      }
+    </section>
+
+  } @else {
+
+    <section class="card">
+
+      <label>Barbero
+        <select [ngModel]="scheduleBarberId" (ngModelChange)="selectSchedule($event)">
+          @for (barber of barbers; track barber.id) {
+            <option [ngValue]="barber.id">{{ barber.first_name }} {{ barber.last_name }}</option>
+          }
+        </select>
+      </label>
+
+      @for (day of week; track day.day_of_week) {
+        <div class="day">
+          <label class="check">
+            <input type="checkbox" [(ngModel)]="day.is_working">
+            {{ days[day.day_of_week - 1] }}
+          </label>
+          <input type="time" aria-label="Entrada" [disabled]="!day.is_working" [(ngModel)]="day.start_time">
+          <input type="time" aria-label="Salida" [disabled]="!day.is_working" [(ngModel)]="day.end_time">
+          <button type="button" class="btn" [disabled]="saving" (click)="saveDay(day)">Guardar</button>
+        </div>
+      }
+
+    </section>
+
+  }
+
+</div>

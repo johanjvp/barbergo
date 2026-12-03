@@ -1,5 +1,6 @@
 from datetime import date
 
+from fastapi import HTTPException
 from fastapi import (
     APIRouter,
     Depends,
@@ -11,6 +12,11 @@ from fastapi import (
 
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import (
+    BarberNotFoundError,
+    BarberScheduleForbiddenError
+)
+from app.services.schedule_service import ScheduleService
 from app.controllers.schedule_controller import (
     ScheduleController
 )
@@ -207,6 +213,16 @@ def get_barber_weekly_agenda(
     )
 ):
 
+    # Solo el propio barbero o quien administra su barbería.
+    try:
+        ScheduleService._validate_barber_management(
+            db, barber_id, current_user
+        )
+    except BarberNotFoundError:
+        raise HTTPException(404, "Barbero no encontrado.")
+    except BarberScheduleForbiddenError:
+        raise HTTPException(403, "No tienes permisos sobre esta agenda.")
+
     return (
         ScheduleController
         .get_barber_weekly_agenda(
@@ -269,8 +285,26 @@ def list_blocks(
 
     db: Session = Depends(
         get_db
+    ),
+
+    current_user: User = Depends(
+        require_roles(
+            "BARBER",
+            "BARBERSHOP_ADMIN",
+            "PLATFORM_ADMIN"
+        )
     )
 ):
+
+    # Incluyen el motivo del bloqueo: no son públicos.
+    try:
+        ScheduleService._validate_barber_management(
+            db, barber_id, current_user
+        )
+    except BarberNotFoundError:
+        raise HTTPException(404, "Barbero no encontrado.")
+    except BarberScheduleForbiddenError:
+        raise HTTPException(403, "No tienes permisos sobre estos bloqueos.")
 
     return (
         ScheduleController

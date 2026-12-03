@@ -913,6 +913,161 @@ input:focus-visible {
 }
 
 
+.modal-description {
+  margin: 14px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+
+.modal-contact {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--ink);
+
+  span {
+    display: inline-block;
+    min-width: 80px;
+    color: var(--steel);
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+
+.modal-services {
+  margin-bottom: 22px;
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 24px;
+  }
+
+  p {
+    color: var(--steel);
+    font-size: 14px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hair);
+    color: var(--ink);
+  }
+
+  strong {
+    font-size: 15px;
+  }
+
+  em {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    color: var(--steel);
+    font-size: 12px;
+  }
+
+  b {
+    white-space: nowrap;
+  }
+
+  .is-cheapest b {
+    color: var(--red);
+  }
+}
+
+
+/* ======================================= */
+/* RESUMEN AL PASAR EL MOUSE */
+/* ======================================= */
+
+.hover-peek {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 260px; // mismo alto que la imagen de la tarjeta
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(to bottom, rgba(10, 14, 18, 0.35), rgba(10, 14, 18, 0.92) 60%);
+  color: #fff;
+  font-size: 14px;
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px); // acompaña la elevación de la tarjeta
+  transition: opacity 0.2s ease;
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  b {
+    white-space: nowrap;
+  }
+
+  small {
+    margin-top: 6px;
+    opacity: 0.75;
+  }
+}
+
+
+// En pantallas táctiles no se muestra: ahí se usa "Vista rápida".
+@media (hover: hover) {
+  .shop-card-wrapper:hover .hover-peek,
+  .shop-card-wrapper:focus-within .hover-peek {
+    opacity: 1;
+  }
+}
+
+
 /* ======================================= */
 /* SKELETON */
 /* ======================================= */

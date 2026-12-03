@@ -1,7 +1,8 @@
+import { shopImage } from '../../utils/shop-image';
 import { TiltDirective } from "../../directives-tilt";
 import { Icon } from '../../components/icon/icon';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { BarbershopService } from '../../services/barbershop';
 import { RevealDirective } from "../../directives-reveal";
 import { ParallaxDirective, MagneticDirective } from "../../directives-extra";
@@ -24,6 +25,7 @@ export interface FeaturedShop {
 @Component({
   selector: 'app-home',
   imports: [
+    RouterLink,
     Icon,
     RevealDirective,
     TiltDirective,
@@ -68,6 +70,10 @@ export class Home implements OnInit {
     setTimeout(() => (this.showSuggest = false), 120);
   }
 
+  goBarbershops(): void {
+    this.router.navigate(['/barberias']);
+  }
+
   goSearch(): void {
     this.router.navigate(['/barberias'], {
       queryParams: {
@@ -88,9 +94,9 @@ export class Home implements OnInit {
   ngOnInit(): void {
     this.barbershopService.discover().subscribe({
       next: response => {
-        this.featuredBarbershops = response.items.slice(0, 3).map((shop, i) => ({
+        this.featuredBarbershops = response.items.slice(0, 3).map(shop => ({
           id: shop.id,
-          image: ['/images/barbergo/barbershop-1.jpg', '/images/barbergo/barbershop-2.jpg', '/images/barbergo/barbershop-3.jpg'][i % 3],
+          image: shopImage(shop.id),
           name: shop.name,
           neighborhood: shop.neighborhood || shop.city,
           price: shop.starting_price === null

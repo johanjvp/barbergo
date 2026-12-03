@@ -1472,7 +1472,7 @@
 /* ===== redesign (admin) ===== */
 :host { display: block; }
 .page-header, .calendar-header, .section-heading-row { animation: fade-up .6s var(--ease) both; }
-.page-header h1, .page-header h2 { background: linear-gradient(120deg, var(--ink-solid) 30%, var(--primary) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.page-header h1, .page-header h2 { background: linear-gradient(120deg, var(--ink) 30%, var(--primary) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .eyebrow, .section-eyebrow, .drawer-eyebrow, .agenda-eyebrow, .calendar-eyebrow, .header-eyebrow { color: var(--accent-text) !important; }
 
 /* cards */
@@ -1559,3 +1559,9 @@ tbody tr:hover { background: var(--primary-50); }
 }
 
 .settings-subnav .settings-tab.active .tab-copy small { color: rgba(255, 255, 255, .88); }
+
+/* La tarjeta destacada terminaba en un color claro también en modo oscuro. */
+:host-context([data-theme="dark"]) .setting-row.featured {
+  border-color: rgba(20, 184, 166, .35);
+  background: linear-gradient(135deg, rgba(20, 184, 166, .16), var(--surface-soft));
+}

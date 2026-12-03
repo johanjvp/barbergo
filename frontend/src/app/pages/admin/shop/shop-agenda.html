@@ -1,0 +1,71 @@
+<div class="agenda">
+
+  <section class="card agenda-bar">
+    <label>Barbero
+      <select [(ngModel)]="barberId" (ngModelChange)="load()">
+        @for (barber of barbers(); track barber.id) {
+          <option [ngValue]="barber.id">
+            {{ barber.first_name }} {{ barber.last_name }}{{ barber.is_active ? '' : ' (inactivo)' }}
+          </option>
+        }
+      </select>
+    </label>
+    <label>Ir a la fecha
+      <input type="date" [ngModel]="referenceValue" (ngModelChange)="goTo($event)">
+    </label>
+    <div class="actions">
+      <button type="button" class="btn" aria-label="Semana anterior" (click)="move(-1)">← Anterior</button>
+      <button type="button" class="btn" (click)="today()">Hoy</button>
+      <button type="button" class="btn" aria-label="Semana siguiente" (click)="move(1)">Siguiente →</button>
+    </div>
+  </section>
+
+  @if (error) {
+
+    <div class="alert error" role="alert">
+      {{ error }} <button type="button" class="btn" (click)="load()">Reintentar</button>
+    </div>
+
+  } @else if (loading) {
+
+    <div class="card state">Cargando agenda…</div>
+
+  } @else if (days.length) {
+
+    <p class="lead">
+      Semana del {{ days[0].date | date:'d/M' }} al {{ days[6].date | date:'d/M/y' }} · {{ total }} citas
+    </p>
+
+    @if (truncated) {
+      <div class="alert error">Hay demasiadas reservas en la semana; revisa el resto en Reservas.</div>
+    }
+
+    <section class="week">
+      @for (day of days; track $index) {
+
+        <article class="card day-card" [class.today]="day.isToday">
+          <header>
+            <b>{{ dayNames[$index] }} {{ day.date | date:'d/M' }}</b>
+            <small>{{ day.shift }}</small>
+          </header>
+
+          @for (event of day.events; track $index) {
+            <div class="event {{ event.kind }}">
+              <span class="time">{{ event.start | date:'h:mm a' }} – {{ event.end | date:'h:mm a' }}</span>
+              <b>{{ event.title }}</b>
+              @if (event.detail) { <small>{{ event.detail }}</small> }
+              @if (event.status) {
+                <span class="badge {{ event.status.code }}">{{ event.status.name }}</span>
+              }
+            </div>
+          } @empty {
+            <small class="free">Sin citas</small>
+          }
+        </article>
+
+      }
+    </section>
+
+  }
+
+</div>

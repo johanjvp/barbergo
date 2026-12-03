@@ -19,7 +19,7 @@ import { Icon } from '../icon/icon';
     </div>
   `,
   styles: [`
-    .stack { position: fixed; right: 20px; bottom: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+    .stack { position: fixed; right: 20px; bottom: 90px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
     .toast { display: flex; align-items: center; gap: 12px; min-width: 260px; max-width: 360px; padding: 14px 18px; border-radius: 18px;
       background: rgba(11,31,42,.92); color: #fff; backdrop-filter: blur(16px); box-shadow: 0 18px 40px -12px rgba(0,0,0,.45);
       font-size: 14px; font-weight: 600; cursor: pointer; animation: in .45s cubic-bezier(.22,1,.36,1) both; }
@@ -27,7 +27,7 @@ import { Icon } from '../icon/icon';
     .error .ico { background: #e11d48; }
     .info .ico { background: #0ea5e9; }
     @keyframes in { from { opacity: 0; transform: translateX(40px) scale(.95); } to { opacity: 1; transform: none; } }
-    @media (max-width: 600px) { .stack { left: 14px; right: 14px; bottom: 14px; } .toast { min-width: 0; max-width: none; } }
+    @media (max-width: 600px) { .stack { left: 14px; right: 14px; bottom: 78px; } .toast { min-width: 0; max-width: none; } }
   `]
 })
 export class Toasts {

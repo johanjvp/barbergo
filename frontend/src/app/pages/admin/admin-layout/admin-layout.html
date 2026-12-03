@@ -1,57 +1,67 @@
 <div class="admin-layout">
 
-  <app-admin-sidebar>
-  </app-admin-sidebar>
+  @if (session) {
 
+    @if (session.isPlatform) {
+      <app-admin-sidebar></app-admin-sidebar>
+    } @else {
+      <app-shop-sidebar
+        [class.open]="menuOpen"
+        [shopName]="session.shop?.name ?? ''"
+        [userName]="userName"
+        (navigated)="menuOpen = false"
+      ></app-shop-sidebar>
 
-  <main class="admin-main">
+      @if (menuOpen) {
+        <button type="button" class="menu-backdrop" aria-label="Cerrar menú" (click)="menuOpen = false"></button>
+      }
+    }
 
-    <!-- ============================================= -->
-    <!-- HEADER a--> 
-    <!-- ============================================= -->
+    <div class="admin-main">
 
-    <header class="admin-header">
+      <header class="admin-header">
 
-      <div>
+        @if (!session.isPlatform) {
+          <button
+            type="button"
+            class="menu-button"
+            aria-label="Abrir menú"
+            [attr.aria-expanded]="menuOpen"
+            (click)="menuOpen = !menuOpen"
+          >☰</button>
+        }
 
-        <span class="header-eyebrow">
-          BARBERGO
-        </span>
-
-        <strong>
-          Administración general
-        </strong>
-
-      </div>
-
-
-      <div class="header-actions">
-
-        <div class="environment">
-          DESARROLLO
+        <div class="header-title">
+          <a class="brand-home" routerLink="/" title="Ir al inicio">BARBERGO</a>
+          <strong>
+            {{ session.isPlatform ? 'Administración general' : (session.shop?.name ?? 'Sin barbería asignada') }}
+          </strong>
         </div>
 
-
-        <div class="header-avatar">
-          A
+        <div class="header-actions">
+          <button
+            type="button"
+            class="theme-button"
+            (click)="theme.toggle()"
+            [attr.aria-label]="isDark ? 'Activar modo claro' : 'Activar modo oscuro'"
+            [title]="isDark ? 'Modo claro' : 'Modo oscuro'"
+          >
+            @if (isDark) {
+              <app-icon name="sun"></app-icon>
+            } @else {
+              <app-icon name="moon"></app-icon>
+            }
+          </button>
         </div>
 
-      </div>
+      </header>
 
-    </header>
-
-
-    <!-- ============================================= -->
-    <!-- PÁGINA -->
-    <!-- ============================================= -->
-
-    <div class="admin-content">
-
-      <router-outlet>
-      </router-outlet>
+      <main class="admin-content">
+        <router-outlet></router-outlet>
+      </main>
 
     </div>
 
-  </main>
+  }
 
 </div>

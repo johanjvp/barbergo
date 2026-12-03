@@ -241,7 +241,7 @@
       </div>
 
 
-      <button class="see-all">
+      <button type="button" class="see-all" (click)="goBarbershops()">
 
         Ver todas
 
@@ -290,6 +290,16 @@
   <!-- ===================================== -->
   <!-- BENEFICIOS -->
   <!-- ===================================== -->
+
+  <section class="advisor-banner" appReveal>
+    <div>
+      <span class="section-label">NUEVO</span>
+      <h2>¿No sabes qué corte pedir?</h2>
+      <p>Sube una foto y descubre qué estilos favorecen a tu rostro. La foto no sale de tu dispositivo.</p>
+    </div>
+    <a routerLink="/tu-corte">Probar ahora <app-icon name="arrow-right"></app-icon></a>
+  </section>
+
 
   <section class="benefits" appReveal>
 
@@ -468,7 +478,7 @@
       </div>
 
 
-      <button class="explore-button">
+      <button type="button" class="explore-button" (click)="goBarbershops()">
 
         Explorar barberías
 

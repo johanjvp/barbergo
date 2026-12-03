@@ -18,9 +18,28 @@ import { BarbershopMap } from '../../components/barbershop-map/barbershop-map';
 
 import { BarbershopService } from '../../services/barbershop';
 import { BarbershopDiscoveryItem } from '../../models/barbershop';
+import { ServiceService } from '../../services/service';
+import { ServiceItem } from '../../models/service';
+import { shopImage } from '../../utils/shop-image';
 
 
 type Shop = BarbershopDiscoveryItem;
+
+/** Servicio ya formateado para la vista rápida. */
+export type QuickService = {
+  id: number;
+  name: string;
+  description: string | null;
+  priceLabel: string;
+  minutes: number;
+  isVip: boolean;
+  isCheapest: boolean;
+};
+
+type QuickServices = {
+  status: 'loading' | 'ready' | 'error';
+  items: QuickService[];
+};
 
 /**
  * Barbería + datos ya formateados para la vista.
@@ -52,6 +71,7 @@ export type ShopView = Shop & {
 export class Barbershops implements OnInit, OnDestroy {
 
   private readonly barbershopService = inject(BarbershopService);
+  private readonly serviceService = inject(ServiceService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -79,6 +99,9 @@ export class Barbershops implements OnInit, OnDestroy {
   previewShop: ShopView | null = null;
   modalShop: ShopView | null = null;
   hoveredId: Shop['id'] | null = null;
+
+  // Servicios por barbería: se piden al pasar el mouse o abrir la vista rápida.
+  quickServices = new Map<number, QuickServices>();
 
   private lastFocused: HTMLElement | null = null;
 
@@ -112,6 +135,7 @@ export class Barbershops implements OnInit, OnDestroy {
     this.error = '';
     this.previewShop = null;
     this.hoveredId = null;
+    this.quickServices.clear();
 
     // Fuerza actualización inmediata del estado de carga.
     this.cdr.detectChanges();
@@ -175,10 +199,10 @@ export class Barbershops implements OnInit, OnDestroy {
     this.visibleShops = this.barbershops
       .map(shop => ({ shop, tags: this.getTags(shop) }))
       .filter(({ tags }) => active.every(f => tags.includes(f)))
-      .map(({ shop, tags }, i): ShopView => ({
+      .map(({ shop, tags }): ShopView => ({
         ...shop,
         tags,
-        image: this.getImage(i),
+        image: shopImage(shop.id),
         priceLabel: this.getPrice(shop.starting_price),
         distanceLabel: this.getDistance(shop.distance_km)
       }));
@@ -229,6 +253,64 @@ export class Barbershops implements OnInit, OnDestroy {
 
 
   // ======================================
+  // SERVICIOS (VISTA RÁPIDA)
+  // ======================================
+
+  onCardEnter(shop: ShopView): void {
+    this.hoveredId = shop.id;
+    this.loadServices(shop.id);
+  }
+
+
+  loadServices(shopId: number): void {
+
+    const current = this.quickServices.get(shopId);
+
+    if (current && current.status !== 'error') return;
+
+    this.quickServices.set(shopId, { status: 'loading', items: [] });
+
+    this.serviceService.getByBarbershop(shopId).subscribe({
+
+      next: (services) => {
+        this.quickServices.set(shopId, {
+          status: 'ready',
+          items: this.toQuickServices(services)
+        });
+        this.cdr.detectChanges();
+      },
+
+      error: (error) => {
+        console.error('Error cargando servicios:', error);
+        this.quickServices.set(shopId, { status: 'error', items: [] });
+        this.cdr.detectChanges();
+      }
+
+    });
+  }
+
+
+  /** Del más barato al más caro: el primero coincide con el precio "Desde". */
+  private toQuickServices(services: ServiceItem[]): QuickService[] {
+
+    const sorted = services
+      .filter(s => s.is_active)
+      .sort((a, b) =>
+        Number(a.price) - Number(b.price) || a.name.localeCompare(b.name));
+
+    return sorted.map(s => ({
+      id: s.id,
+      name: s.name,
+      description: s.description,
+      priceLabel: this.getPrice(Number(s.price)),
+      minutes: s.duration_minutes,
+      isVip: s.is_vip,
+      isCheapest: Number(s.price) === Number(sorted[0].price)
+    }));
+  }
+
+
+  // ======================================
   // MODAL
   // ======================================
 
@@ -236,6 +318,7 @@ export class Barbershops implements OnInit, OnDestroy {
 
     this.lastFocused = document.activeElement as HTMLElement | null;
     this.modalShop = shop;
+    this.loadServices(shop.id);
     document.body.style.overflow = 'hidden';
 
     // Lleva el foco al botón de cerrar (accesibilidad con teclado).
@@ -275,28 +358,13 @@ export class Barbershops implements OnInit, OnDestroy {
 
     this.closeModal();
 
-    // AJUSTA esta ruta a la que uses para el detalle de una barbería.
-    this.router.navigate(['/barbershops', shop.id]);
+    this.router.navigate(['/barberias', shop.id]);
   }
 
 
   // ======================================
   // HELPERS
   // ======================================
-
-  private getImage(index: number): string {
-
-    const images = [
-      '/images/barbergo/barbershop-1.jpg',
-      '/images/barbergo/barbershop-2.jpg',
-      '/images/barbergo/barbershop-3.jpg'
-    ];
-
-    const safeIndex = index < 0 ? 0 : index;
-
-    return images[safeIndex % images.length];
-  }
-
 
   private getPrice(price: number | null): string {
 

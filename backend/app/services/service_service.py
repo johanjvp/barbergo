@@ -1,6 +1,7 @@
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.dependencies.shop_access import can_manage_shop
 from app.core.exceptions import (
     BarbershopNotFoundError,
     BarbershopForbiddenError,
@@ -55,8 +56,7 @@ class ServiceService:
         )
 
         is_owner = (
-            barbershop.owner_user_id
-            == current_user.id
+            can_manage_shop(db, barbershop, current_user)
         )
 
         if not is_platform_admin and not is_owner:

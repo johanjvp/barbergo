@@ -183,8 +183,8 @@ class BarberAgendaService:
         for booking in bookings:
 
             client_name = (
-                f'{booking["client_first_name"]} '
-                f'{booking["client_last_name"]}'
+                f'{booking["client_first_name"] or "Invitado"} '
+                f'{booking["client_last_name"] or ""}'
             ).strip()
 
 
@@ -197,12 +197,7 @@ class BarberAgendaService:
                         ]
                     ),
 
-                "client_user_id":
-                    int(
-                        booking[
-                            "client_user_id"
-                        ]
-                    ),
+                "client_user_id": booking["client_user_id"],
 
                 "client_name":
                     client_name,

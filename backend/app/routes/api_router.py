@@ -19,6 +19,8 @@ from app.routes.guest_routes import router as guest_router
 from app.routes.payment_routes import router as payment_router
 from app.routes.cron_routes import router as cron_router
 from app.routes.home_service_routes import router as home_service_router
+from app.routes.contact_routes import router as contact_router
+from app.routes.shop_admin_routes import router as shop_admin_router
 
 api_router = APIRouter()
 
@@ -39,3 +41,5 @@ api_router.include_router(guest_router)
 api_router.include_router(home_service_router)
 api_router.include_router(payment_router)
 api_router.include_router(cron_router)
+api_router.include_router(contact_router)
+api_router.include_router(shop_admin_router)

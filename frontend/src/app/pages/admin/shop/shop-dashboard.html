@@ -1,0 +1,119 @@
+<div class="shop-page">
+
+  <header>
+    <span class="eyebrow">Mi barbería</span>
+    <h1>{{ data?.barbershop?.name ?? 'Dashboard' }}</h1>
+    <p class="lead">Cómo va tu negocio hoy y en los próximos días.</p>
+  </header>
+
+  @if (error) {
+
+    <div class="alert error">
+      {{ error }} <button type="button" class="btn" (click)="load()">Reintentar</button>
+    </div>
+
+  } @else if (!data) {
+
+    <div class="card state">Cargando…</div>
+
+  } @else {
+
+    <section class="kpis">
+      <a class="card kpi" routerLink="/admin/mi-barberia/reservas">
+        <span>Reservas hoy</span>
+        <strong>{{ data.today }}</strong>
+        <small>{{ data.month }} en el mes</small>
+      </a>
+      <a class="card kpi" routerLink="/admin/mi-barberia/reservas" [queryParams]="{ estado: 'PENDING' }">
+        <span>Pendientes por confirmar</span>
+        <strong>{{ data.pending }}</strong>
+        <small>Requieren tu atención</small>
+      </a>
+      <div class="card kpi">
+        <span>Ingresos del mes</span>
+        <strong>{{ data.revenue_month | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+        <small>{{ data.expected_month | currency:'COP':'symbol-narrow':'1.0-0' }} por completar</small>
+      </div>
+      <a class="card kpi" routerLink="/admin/mi-barberia/barberos">
+        <span>Barberos activos</span>
+        <strong>{{ data.active_barbers }}</strong>
+        <small>{{ data.barbershop.is_active ? 'Barbería activa' : 'Barbería inactiva' }}</small>
+      </a>
+    </section>
+
+    <section class="grid-2">
+
+      <div class="card">
+        <h2>Próximos 7 días</h2>
+        <div class="bars">
+          @for (item of data.next_days; track item.date) {
+            <div class="bar">
+              <b>{{ item.total }}</b>
+              <i [style.height.px]="height(item.total)"></i>
+              <span>{{ day(item.date) | date:'d/M' }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Historial por estado</h2>
+        <ul class="rows">
+          <li><span class="badge PENDING">Pendientes</span><b>{{ data.status_groups['PENDING'] }}</b></li>
+          <li><span class="badge CONFIRMED">Confirmadas</span><b>{{ data.status_groups['CONFIRMED'] }}</b></li>
+          <li><span class="badge COMPLETED">Completadas</span><b>{{ data.status_groups['COMPLETED'] }}</b></li>
+          <li><span class="badge REJECTED">Canceladas y no asistidas</span><b>{{ data.status_groups['CANCELLED'] }}</b></li>
+        </ul>
+      </div>
+
+    </section>
+
+    <section class="card">
+      <h2>Próximas reservas</h2>
+      <ul class="rows">
+        @for (booking of data.upcoming; track booking.id) {
+          <li>
+            <div>
+              <b>{{ booking.client_name }}</b>
+              <small>{{ booking.service_name }} · {{ booking.barber_name }}</small>
+            </div>
+            <div>
+              <span class="badge {{ booking.status_code }}">{{ booking.status_name }}</span>
+              <small>{{ booking.start_at | date:'d/M · h:mm a' }}</small>
+            </div>
+          </li>
+        } @empty {
+          <li>No hay reservas próximas.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="grid-2">
+
+      <div class="card">
+        <h2>Servicios más pedidos</h2>
+        <ul class="rows">
+          @for (item of data.top_services; track item.name) {
+            <li><span>{{ item.name }}</span><b>{{ item.total }}</b></li>
+          } @empty {
+            <li>Aún no hay datos.</li>
+          }
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Reservas del mes por barbero</h2>
+        <ul class="rows">
+          @for (item of data.top_barbers; track $index) {
+            <li><span>{{ item.name }}</span><b>{{ item.total }}</b></li>
+          } @empty {
+            <li>No hay barberos activos.</li>
+          }
+        </ul>
+      </div>
+
+    </section>
+
+  }
+
+</div>

@@ -8,3 +8,8 @@ e2e/__pycache__/
 e2e/vercel_sim_api.log
 e2e/parity_*.log
 .env.vercel
+
+# Claves y archivos locales
+env.vercel
+**/.venv/
+**/__pycache__/

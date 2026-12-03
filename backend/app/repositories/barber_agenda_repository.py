@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.barber_model import Barber
@@ -139,7 +139,7 @@ class BarberAgendaRepository:
                 # CLIENTE
                 # -----------------------------------------
 
-                User.first_name.label(
+                func.coalesce(User.first_name, Booking.guest_name).label(
                     "client_first_name"
                 ),
 
@@ -147,7 +147,7 @@ class BarberAgendaRepository:
                     "client_last_name"
                 ),
 
-                User.phone.label(
+                func.coalesce(User.phone, Booking.guest_phone).label(
                     "client_phone"
                 ),
 
@@ -179,11 +179,9 @@ class BarberAgendaRepository:
 
             )
 
-            .join(
+            .outerjoin(
                 User,
-                User.id
-                ==
-                Booking.client_user_id
+                User.id == Booking.client_user_id
             )
 
             .join(

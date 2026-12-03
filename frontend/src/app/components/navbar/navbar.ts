@@ -2,7 +2,8 @@ import { ThemeService } from '../../services/theme';
 import { ToastService } from '../../services/toast';
 import { MagneticDirective } from '../../directives-extra';
 import { Icon } from '../icon/icon';
-import { HostListener } from "@angular/core";
+import { HostListener, DestroyRef } from "@angular/core";
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectorRef,
   Component,
@@ -79,6 +80,7 @@ export class Navbar
     true;
 
   readonly themeService = inject(ThemeService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
 
   get isDark(): boolean { return this.themeService.theme === 'dark'; }
@@ -103,6 +105,13 @@ export class Navbar
   ngOnInit(): void {
 
     this.loadCurrentUser();
+
+    this.authService.userUpdated$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(user => {
+        this.currentUser = user;
+        this.cdr.detectChanges();
+      });
 
   }
 
@@ -501,7 +510,7 @@ export class Navbar
     ) {
 
       return (
-        '/admin/configuracion'
+        '/admin/mi-barberia'
       );
 
     }

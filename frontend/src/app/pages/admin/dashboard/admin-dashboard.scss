@@ -2395,7 +2395,7 @@ strong {
 /* ===== redesign (admin) ===== */
 :host { display: block; }
 .page-header, .calendar-header, .section-heading-row { animation: fade-up .6s var(--ease) both; }
-.page-header h1, .page-header h2 { background: linear-gradient(120deg, var(--ink-solid) 30%, var(--primary) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.page-header h1, .page-header h2 { background: linear-gradient(120deg, var(--ink) 30%, var(--primary) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .eyebrow, .section-eyebrow, .drawer-eyebrow, .agenda-eyebrow, .calendar-eyebrow, .header-eyebrow { color: var(--accent-text) !important; }
 
 /* cards */

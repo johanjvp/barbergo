@@ -1,13 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Toasts } from './components/toasts/toasts';
+import { Chatbot } from './components/chatbot/chatbot';
 import { ThemeService } from './services/theme';
 
 @Component({
   selector: 'app-root',
   imports: [
     RouterOutlet,
-    Toasts
+    Toasts,
+    Chatbot
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'

@@ -4,6 +4,7 @@ import { Icon } from '../../../components/icon/icon';
 import {
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   inject
 } from '@angular/core';
@@ -11,6 +12,10 @@ import {
 import {
   HttpErrorResponse
 } from '@angular/common/http';
+
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { ShopAdminService } from '../../../services/shop-admin';
 
 import {
   AccessibleBarbershop,
@@ -81,6 +86,14 @@ export class AdminSettings
     inject(
       ChangeDetectorRef
     );
+
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly shopAdmin = inject(ShopAdminService);
+
+  /** Admin de barbería: las secciones se eligen en la barra lateral. */
+  shopMode = false;
 
 
   // =====================================================
@@ -257,6 +270,24 @@ export class AdminSettings
   ngOnInit(): void {
 
     this.loadBarbershops();
+
+
+    this.shopAdmin.session().subscribe(session => {
+      this.shopMode = !session.isPlatform;
+      this.cdr.detectChanges();
+    });
+
+
+    // /admin/configuracion?seccion=payments
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => {
+        const requested = params.get('seccion') ?? 'general';
+        const section = this.settingsSections.find(item => item.id === requested);
+
+        this.setActiveSection(section?.id ?? 'general');
+        this.cdr.detectChanges();
+      });
 
   }
 

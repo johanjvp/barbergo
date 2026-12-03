@@ -1,4 +1,5 @@
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -20,7 +21,12 @@ from app.repositories.user_repository import (
     UserRepository
 )
 
-from app.schemas.user_schema import UserRegister
+from app.models.user_model import User
+from app.schemas.user_schema import (
+    UserRegister,
+    UserProfileUpdate,
+    PasswordChange
+)
 from app.schemas.auth_schema import LoginRequest
 
 
@@ -125,3 +131,84 @@ class AuthService:
             "expires_in":
                 settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60
         }
+
+
+    # =====================================================
+    # ACTUALIZAR PERFIL
+    # =====================================================
+
+    @staticmethod
+    def update_profile(
+        db: Session,
+        user: User,
+        data: UserProfileUpdate
+    ):
+
+        email = data.email.lower()
+        phone = data.phone or None
+
+        if email != user.email.lower():
+
+            # El correo sirve para iniciar sesión:
+            # cambiarlo exige confirmar la contraseña.
+            if not data.current_password or not verify_password(
+                data.current_password,
+                user.password_hash
+            ):
+                raise InvalidCredentialsError()
+
+            existing_user = UserRepository.get_by_email(db, email)
+
+            if existing_user and existing_user.id != user.id:
+                raise EmailAlreadyRegisteredError()
+
+            user.email = email
+            user.email_verified = False
+
+        if phone != user.phone:
+            user.phone = phone
+            user.phone_verified = False
+
+        user.first_name = data.first_name
+        user.last_name = data.last_name
+        user.updated_at = func.current_timestamp()
+
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            raise EmailAlreadyRegisteredError()
+        except SQLAlchemyError:
+            db.rollback()
+            raise
+
+        db.refresh(user)
+
+        return user
+
+
+    # =====================================================
+    # CAMBIAR CONTRASEÑA
+    # =====================================================
+
+    @staticmethod
+    def change_password(
+        db: Session,
+        user: User,
+        data: PasswordChange
+    ):
+
+        if not verify_password(
+            data.current_password,
+            user.password_hash
+        ):
+            raise InvalidCredentialsError()
+
+        user.password_hash = hash_password(data.new_password)
+        user.updated_at = func.current_timestamp()
+
+        try:
+            db.commit()
+        except SQLAlchemyError:
+            db.rollback()
+            raise

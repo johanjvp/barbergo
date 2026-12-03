@@ -1,0 +1,146 @@
+<app-navbar></app-navbar>
+
+<main class="advisor">
+  <div class="container">
+
+    <header class="intro">
+      <span class="eyebrow">TU CORTE IDEAL</span>
+      <h1>Un corte pensado <em>para tu rostro.</em></h1>
+      <p>Sube una foto de frente y te sugerimos cortes según la forma de tu rostro y las diferencias entre sus dos lados.</p>
+    </header>
+
+    <div class="layout">
+
+      <!-- FOTO -->
+      <section class="card photo-card">
+
+        <div class="frame" [class.filled]="hasPhoto">
+          <canvas #canvas [class.visible]="hasPhoto" aria-label="Tu foto con las líneas de medición"></canvas>
+
+          @if (!hasPhoto) {
+            <div class="placeholder">
+              <svg viewBox="0 0 120 150" width="120" height="150" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 7" aria-hidden="true">
+                <ellipse cx="60" cy="75" rx="46" ry="62" />
+              </svg>
+              <span>Tu foto aparecerá aquí</span>
+            </div>
+          }
+
+          @if (loading) {
+            <div class="scanning" role="status"><span>Analizando…</span></div>
+          }
+        </div>
+
+        <div class="buttons">
+          <label class="button primary">
+            {{ hasPhoto ? 'Cambiar foto' : 'Subir foto' }}
+            <input type="file" accept="image/*" [disabled]="loading" (change)="onFile($event)">
+          </label>
+          <label class="button camera">
+            Tomar foto
+            <input type="file" accept="image/*" capture="user" [disabled]="loading" (change)="onFile($event)">
+          </label>
+          @if (hasPhoto) {
+            <button type="button" class="button" [disabled]="loading" (click)="clear()">Quitar</button>
+          }
+        </div>
+
+        <p class="privacy">🔒 Tu foto se analiza en este dispositivo: no se sube ni se guarda.</p>
+
+        <ul class="tips">
+          <li>Mira de frente a la cámara, sin girar ni inclinar la cabeza.</li>
+          <li>Usa luz pareja y despeja la frente.</li>
+          <li>Sin gafas oscuras ni gorra, y a un brazo de distancia.</li>
+        </ul>
+
+      </section>
+
+      <!-- RESULTADO -->
+      <section class="result" aria-live="polite">
+
+        @if (error) {
+          <div class="card alert" role="alert">{{ error }}</div>
+        }
+
+        @if (analysis && guide) {
+
+          @if (analysis.turned) {
+            <div class="card alert">Tu cabeza parece girada. Para un resultado más fiable, repite la foto mirando de frente.</div>
+          }
+
+          <div class="card">
+            <span class="eyebrow">{{ shape === analysis.shape ? 'ROSTRO ESTIMADO' : 'ROSTRO ELEGIDO' }}</span>
+            <h2>{{ guide.label }}</h2>
+            <p class="muted">{{ guide.description }}</p>
+
+            <p class="muted small">¿No te identificas? Elige tu forma:</p>
+            <div class="chips">
+              @for (item of shapes; track item[0]) {
+                <button type="button" class="chip" [class.active]="shape === item[0]" [attr.aria-pressed]="shape === item[0]" (click)="choose(item[0])">
+                  {{ item[1].label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Simetría: {{ analysis.symmetry === 'alta' ? 'alta' : analysis.symmetry === 'leve' ? 'diferencia leve' : 'diferencia marcada' }}</h3>
+
+            <ul class="zones">
+              @for (zone of analysis.zones; track zone.name) {
+                <li>
+                  <span>{{ zone.name }}</span>
+                  <small>{{ zone.wider ? 'más ancho a la ' + (zone.wider === 'izquierdo' ? 'izquierda' : 'derecha') + ' de la foto' : 'parejo' }}</small>
+                  <b>{{ zone.difference }} %</b>
+                </li>
+              }
+            </ul>
+
+            @for (tip of tips; track tip) {
+              <p class="muted small">{{ tip }}</p>
+            }
+          </div>
+
+          <div class="card">
+            <h3>Cortes recomendados</h3>
+            @for (cut of guide.cuts; track cut.name; let index = $index) {
+              <article class="cut">
+                <i>{{ index + 1 }}</i>
+                <div>
+                  <b>{{ cut.name }}</b>
+                  <p>{{ cut.why }}</p>
+                  <small><strong>Pídelo así:</strong> {{ cut.ask }}</small>
+                </div>
+              </article>
+            }
+            <p class="muted small"><strong>Barba:</strong> {{ guide.beard }}</p>
+            <p class="muted small"><strong>Mejor evita:</strong> {{ guide.avoid }}</p>
+            <a class="button primary" routerLink="/barberias">Buscar barbería</a>
+          </div>
+
+          <p class="muted small">
+            Es una orientación calculada a partir de una sola foto y de la zona de la cara, no de todo el cráneo.
+            El ángulo, la lente y la luz cambian las medidas; tu barbero tiene la última palabra.
+          </p>
+
+        } @else if (!error) {
+
+          <div class="card empty">
+            <h3>Así funciona</h3>
+            <ol>
+              <li>Subes o tomas una foto de frente.</li>
+              <li>Medimos las proporciones y comparamos ambos lados.</li>
+              <li>Recibes cortes y consejos para pedirle a tu barbero.</li>
+            </ol>
+          </div>
+
+        }
+
+      </section>
+
+    </div>
+
+  </div>
+</main>
+
+<app-footer></app-footer>

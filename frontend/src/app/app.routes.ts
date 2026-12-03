@@ -10,6 +10,11 @@ import {
   barberGuard
 } from './guards/barber.guard';
 
+import {
+  platformGuard,
+  shopGuard
+} from './guards/admin-area.guard';
+
 export const routes:
   Routes = [
 
@@ -66,6 +71,24 @@ export const routes:
     },
 
 
+    {
+      path: 'tu-corte',
+      loadComponent: () => import('./pages/style-advisor/style-advisor').then(m => m.StyleAdvisor)
+    },
+
+
+    {
+      path: 'contacto',
+      loadComponent: () => import('./pages/contact/contact').then(m => m.Contact)
+    },
+
+
+    {
+      path: 'perfil',
+      loadComponent: () => import('./pages/profile/profile').then(m => m.Profile)
+    },
+
+
     // =====================================================
     // PANEL DEL BARBERO
     // =====================================================
@@ -97,11 +120,38 @@ export const routes:
       children: [
 
         // =================================================
+        // PANEL DE UNA BARBERÍA
+        // =================================================
+
+        {
+          path: 'mi-barberia',
+          canActivate: [shopGuard],
+          loadComponent: () => import('./pages/admin/shop/shop-dashboard').then(m => m.ShopDashboard)
+        },
+
+
+        {
+          path: 'mi-barberia/reservas',
+          canActivate: [shopGuard],
+          loadComponent: () => import('./pages/admin/shop/shop-bookings').then(m => m.ShopBookings)
+        },
+
+
+        {
+          path: 'mi-barberia/barberos',
+          canActivate: [shopGuard],
+          loadComponent: () => import('./pages/admin/shop/shop-barbers').then(m => m.ShopBarbers)
+        },
+
+
+        // =================================================
         // DASHBOARD
         // =================================================
 
         {
           path: '',
+          pathMatch: 'full',
+          canActivate: [platformGuard],
           loadComponent: () => import('./pages/admin/dashboard/admin-dashboard').then(m => m.AdminDashboard)
         },
 
@@ -110,9 +160,10 @@ export const routes:
         // BARBERÍAS
         // =================================================
 
-        { path: 'barberias', loadComponent: () => import('./pages/admin/barbershops/admin-barbershops').then(m => m.AdminBarbershops) },
+        { path: 'barberias', canActivate: [platformGuard], loadComponent: () => import('./pages/admin/barbershops/admin-barbershops').then(m => m.AdminBarbershops) },
         {
           path: 'domicilio',
+          canActivate: [platformGuard],
           loadComponent: () => import('./pages/admin/home-service/admin-home-service').then(m => m.AdminHomeService)
         },
 
@@ -123,6 +174,7 @@ export const routes:
 
         {
           path: 'barberias/:id',
+          canActivate: [platformGuard],
           loadComponent: () => import('./pages/admin/barbershops/detail/admin-barbershop-detail').then(m => m.AdminBarbershopDetail)
         },
 
@@ -133,6 +185,7 @@ export const routes:
 
         {
           path: 'usuarios',
+          canActivate: [platformGuard],
           loadComponent: () => import('./pages/admin/users/admin-users').then(m => m.AdminUsers)
         },
 
@@ -143,6 +196,7 @@ export const routes:
 
         {
           path: 'reservas',
+          canActivate: [platformGuard],
           loadComponent: () => import('./pages/admin/bookings/admin-bookings').then(m => m.AdminBookings)
         },
 

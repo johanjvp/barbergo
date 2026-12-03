@@ -1414,3 +1414,166 @@ h1 span { background: var(--grad-accent); -webkit-background-clip: text; backgro
 
 .experience-badge { background: rgba(255, 255, 255, .88) !important; }
 :host-context([data-theme="dark"]) .experience-badge { background: rgba(28, 28, 30, .86) !important; }
+
+
+/* ===================== COLOR Y MOVIMIENTO ===================== */
+:host { --grad-cta: linear-gradient(120deg, #0d9488 0%, #0284c7 50%, #0d9488 100%); }
+
+/* ---------- botones principales: degradado que se desplaza y destello ---------- */
+.search-button,
+.see-all,
+.explore-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0 !important;
+  border-radius: 980px;
+  background: var(--grad-cta) 0 0 / 200% 100% !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px -10px rgba(13, 148, 136, .7);
+  transition: background-position .5s var(--ease), box-shadow .3s var(--ease), transform .25s var(--ease);
+}
+
+.search-button::after,
+.see-all::after,
+.explore-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .35) 50%, transparent 65%);
+  transform: translateX(-110%);
+  transition: transform .7s var(--ease);
+}
+
+.search-button:hover,
+.see-all:hover,
+.explore-button:hover {
+  background-position: 100% 0 !important;
+  box-shadow: 0 18px 34px -10px rgba(2, 132, 199, .75);
+}
+
+.search-button:hover::after,
+.see-all:hover::after,
+.explore-button:hover::after { transform: translateX(110%); }
+
+/* el estilo global anula la elevación de los botones: aquí se recupera */
+.see-all:not(:disabled):hover,
+.explore-button:not(:disabled):hover { transform: translateY(-3px); }
+
+.see-all { padding: 13px 24px; }
+.explore-button { padding: 16px 28px; width: fit-content; }
+
+/* ---------- hero ---------- */
+.hero h1 span {
+  background: linear-gradient(100deg, #0d9488, #0284c7, #fb7185, #0d9488) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: gradient-flow 9s linear infinite;
+}
+
+@keyframes gradient-flow { to { background-position: -300% 0; } }
+
+.search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(13, 148, 136, .15), var(--shadow-lg); }
+.search-field input { background: transparent !important; }
+.search-field input:focus { box-shadow: none; }
+
+.quick-info span { transition: color .25s var(--ease), transform .25s var(--ease); }
+.quick-info span:hover { color: var(--ink); transform: translateY(-2px); }
+
+.status::before { background: #34d399; animation: pulse-green 2s infinite; }
+@keyframes pulse-green {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); }
+  70%, 100% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+}
+
+.step span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--primary-50);
+  color: var(--primary-600);
+  font-weight: 800;
+  transition: background .3s var(--ease), color .3s var(--ease), transform .3s var(--ease);
+}
+.step:hover span { background: var(--grad-primary); color: #fff; transform: rotate(-8deg) scale(1.1); }
+.step:hover strong { color: var(--primary-600); }
+
+/* ---------- cinta de servicios ---------- */
+.marquee-group span { transition: border-color .25s var(--ease), transform .25s var(--ease); }
+.marquee-group span:hover { border-color: var(--primary); transform: translateY(-3px); }
+.marquee-group span:nth-child(3n+2) app-icon { color: #fb7185; }
+.marquee-group span:nth-child(3n) app-icon { color: #38bdf8; }
+
+/* ---------- beneficios: entran en cascada y cada uno tiene su color ---------- */
+.benefit-grid article { --tone: #0d9488; }
+.benefit-grid article:nth-child(2) { --tone: #0284c7; }
+.benefit-grid article:nth-child(3) { --tone: #fb7185; }
+.benefit-grid article::before { background: var(--tone); height: 4px; }
+.benefit-grid article:hover { border-color: var(--tone); box-shadow: 0 22px 44px -20px var(--tone); }
+.benefit-grid .number,
+.benefit-grid article:hover .number {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--tone);
+  color: #fff;
+  font-size: 14px;
+}
+.benefit-grid article:hover .number { transform: rotate(-8deg) scale(1.12); }
+
+/* "backwards": al terminar la entrada, el hover vuelve a controlar transform */
+.benefits.visible .benefit-grid article,
+.featured.visible .shops-grid > * { animation: fade-up .7s var(--ease) backwards; }
+.benefits.visible .benefit-grid article:nth-child(2),
+.featured.visible .shops-grid > *:nth-child(2) { animation-delay: .15s; }
+.benefits.visible .benefit-grid article:nth-child(3),
+.featured.visible .shops-grid > *:nth-child(3) { animation-delay: .3s; }
+
+/* ---------- etiquetas de sección y puntos ---------- */
+.section-heading > span,
+.featured .section-label,
+.experience .section-label { color: var(--primary-600) !important; }
+
+.experience-points > div:hover strong,
+.experience-points > div:hover span { color: var(--primary-600); }
+
+/* ---------- recomendador de cortes ---------- */
+.advisor-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  width: min(1180px, calc(100% - 32px));
+  margin: 24px auto;
+  padding: 32px 36px;
+  box-sizing: border-box;
+  border-radius: 26px;
+  background: linear-gradient(120deg, #0f766e, #0369a1);
+  color: #fff;
+
+  > div { flex: 1 1 320px; }
+  .section-label { color: #99f6e4; }
+  h2 { margin: 8px 0; font-size: clamp(24px, 3.4vw, 34px); color: #fff; }
+  p { margin: 0; max-width: 560px; color: rgba(255, 255, 255, .85); line-height: 1.55; }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    border-radius: 16px;
+    background: #fff;
+    color: #0f172a;
+    font-weight: 800;
+    text-decoration: none;
+    transition: box-shadow .3s var(--ease);
+  }
+  a:hover { box-shadow: 0 14px 30px -10px rgba(0, 0, 0, .5); }
+  a:focus-visible { outline: 3px solid #99f6e4; outline-offset: 3px; }
+}

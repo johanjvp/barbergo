@@ -1,0 +1,90 @@
+@if (!hidden) {
+
+  @if (open) {
+
+    <section class="panel" role="dialog" aria-label="Asistente de BarberGo" (keydown.escape)="close()">
+
+      <header>
+        <span class="mark"><app-icon name="scissors"></app-icon></span>
+        <div>
+          <strong>Asistente BarberGo</strong>
+          <small>Respuestas automáticas</small>
+        </div>
+        <button type="button" class="head-button" (click)="restart()" title="Empezar de nuevo" aria-label="Empezar de nuevo">↻</button>
+        <button type="button" class="head-button" (click)="close()" title="Cerrar" aria-label="Cerrar el asistente">×</button>
+      </header>
+
+      <div class="log" #log role="log" aria-live="polite">
+
+        @for (message of messages; track $index) {
+
+          <div class="message {{ message.from }}">
+            <p>{{ message.text }}</p>
+
+            @if (message.lines) {
+              <ul>
+                @for (line of message.lines; track $index) {
+                  <li>{{ line }}</li>
+                }
+              </ul>
+            }
+          </div>
+
+          @if (message.actions && $last) {
+            <div class="options">
+              @for (action of message.actions; track $index) {
+                <button type="button" [class.go]="action.link" (click)="run(action)">
+                  {{ action.label }}@if (action.link) { → }
+                </button>
+              }
+            </div>
+          }
+
+        }
+
+        @if (typing) {
+          <div class="message bot typing" aria-label="Escribiendo"><i></i><i></i><i></i></div>
+        }
+
+      </div>
+
+      <form (ngSubmit)="submit()">
+        <input
+          #field
+          type="text"
+          name="message"
+          maxlength="300"
+          autocomplete="off"
+          placeholder="Escribe tu pregunta…"
+          aria-label="Escribe tu pregunta"
+          [(ngModel)]="draft"
+        >
+        <button type="submit" [disabled]="typing || !draft.trim()" aria-label="Enviar">
+          <app-icon name="arrow-right"></app-icon>
+        </button>
+      </form>
+
+    </section>
+
+  }
+
+  <button
+    #launcher
+    type="button"
+    class="launcher"
+    [class.open]="open"
+    [attr.aria-expanded]="open"
+    [attr.aria-label]="open ? 'Cerrar el asistente' : 'Abrir el asistente'"
+    (click)="toggle()"
+  >
+    @if (open) {
+      <span class="cross">×</span>
+    } @else {
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5Z" />
+        <path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" />
+      </svg>
+    }
+  </button>
+
+}

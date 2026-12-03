@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "vision_wasm*",
+                "input": "node_modules/@mediapipe/tasks-vision/wasm",
+                "output": "mediapipe"
               }
             ],
             "styles": [

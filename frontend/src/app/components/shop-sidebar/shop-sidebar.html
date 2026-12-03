@@ -1,0 +1,75 @@
+<aside class="admin-sidebar">
+
+  <div class="sidebar-brand">
+    <a routerLink="/admin/mi-barberia" class="brand" (click)="navigated.emit()">
+      <span class="brand-name">BarberGo</span>
+      <span class="brand-label">BARBERÍA</span>
+    </a>
+  </div>
+
+  <nav class="sidebar-navigation" aria-label="Menú de la barbería">
+
+    <span class="navigation-label">{{ shopName() || 'MI BARBERÍA' }}</span>
+
+    <a
+      routerLink="/admin/mi-barberia"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-item"
+      (click)="navigated.emit()"
+    >
+      <span class="nav-icon">◫</span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+
+    @for (group of groups; track group.path) {
+
+      <button
+        type="button"
+        class="nav-item group-toggle"
+        [class.current]="isCurrent(group)"
+        [attr.aria-expanded]="open === group.path"
+        (click)="toggle(group)"
+      >
+        <span class="nav-icon"><app-icon [name]="group.icon"></app-icon></span>
+        <span class="nav-label">{{ group.label }}</span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+
+      <div class="submenu" [class.open]="open === group.path" [attr.inert]="open === group.path ? null : ''">
+        <div class="submenu-inner">
+          @for (item of group.items; track item.label) {
+            <a
+              class="submenu-link"
+              [routerLink]="group.path"
+              [queryParams]="item.params"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="activeOptions"
+              (click)="navigated.emit()"
+            >{{ item.label }}</a>
+          }
+        </div>
+      </div>
+
+    }
+
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="admin-avatar">{{ (userName() || 'A').slice(0, 1).toUpperCase() }}</div>
+    <div class="admin-information">
+      <strong>{{ userName() }}</strong>
+      <span>ADMIN DE BARBERÍA</span>
+    </div>
+    <button
+      type="button"
+      class="sidebar-logout"
+      (click)="logout()"
+      title="Cerrar sesión"
+      aria-label="Cerrar sesión"
+    >
+      <app-icon name="power"></app-icon>
+    </button>
+  </div>
+
+</aside>

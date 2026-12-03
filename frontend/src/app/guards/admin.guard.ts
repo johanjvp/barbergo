@@ -212,7 +212,7 @@ export const adminGuard:
                 {
                   queryParams: {
                     returnUrl:
-                      '/admin/configuracion'
+                      '/admin'
                   }
                 }
               )

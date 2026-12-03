@@ -11,9 +11,9 @@
     <div class="image-overlay"></div>
 
 
-    <div class="distance-badge">
-      {{ distance }}
-    </div>
+    @if (distance) {
+      <div class="distance-badge">{{ distance }}</div>
+    }
 
 
     <button

@@ -275,8 +275,9 @@
               class="shop-card-wrapper"
               [class.is-active]="hoveredId === shop.id"
               [style.--card-index]="i"
-              (mouseenter)="hoveredId = shop.id"
+              (mouseenter)="onCardEnter(shop)"
               (mouseleave)="hoveredId = null"
+              (focusin)="loadServices(shop.id)"
             >
               <app-barbershop-card
                 [id]="shop.id"
@@ -287,6 +288,32 @@
                 [distance]="shop.distanceLabel"
                 [tags]="shop.tags"
               />
+
+              <!-- Resumen al pasar el mouse: los 3 servicios más baratos -->
+              <div class="hover-peek">
+                @if (quickServices.get(shop.id); as data) {
+                  @if (data.status === 'loading') {
+                    <p>Cargando precios…</p>
+                  } @else if (data.status === 'error') {
+                    <p>No pudimos cargar los precios.</p>
+                  } @else if (data.items.length === 0) {
+                    <p>Aún no hay servicios publicados.</p>
+                  } @else {
+                    <strong>Precios más bajos</strong>
+                    <ul>
+                      @for (service of data.items.slice(0, 3); track service.id) {
+                        <li>
+                          <span>{{ service.name }}</span>
+                          <b>{{ service.priceLabel }}</b>
+                        </li>
+                      }
+                    </ul>
+                    @if (data.items.length > 3) {
+                      <small>+ {{ data.items.length - 3 }} más en Vista rápida</small>
+                    }
+                  }
+                }
+              </div>
 
               <button type="button" class="quick-view" (click)="openModal(shop)">
                 Vista rápida
@@ -338,6 +365,17 @@
         <h2>{{ shop.name }}</h2>
         <p class="modal-location">{{ shop.neighborhood || shop.city }}</p>
 
+        @if (shop.description) {
+          <p class="modal-description">{{ shop.description }}</p>
+        }
+
+        <ul class="modal-contact">
+          <li><span>Dirección</span> {{ shop.address }}, {{ shop.city }}</li>
+          @if (shop.phone) {
+            <li><span>Teléfono</span> <a [href]="'tel:' + shop.phone">{{ shop.phone }}</a></li>
+          }
+        </ul>
+
         <dl class="modal-stats">
           <div>
             <dt>Desde</dt>
@@ -348,6 +386,46 @@
             <dd>{{ shop.distanceLabel }}</dd>
           </div>
         </dl>
+
+        <section class="modal-services">
+          <h3>Servicios y precios</h3>
+
+          @if (quickServices.get(shop.id); as data) {
+            @if (data.status === 'loading') {
+              <p>Cargando servicios…</p>
+            } @else if (data.status === 'error') {
+              <p>No pudimos cargar los servicios.</p>
+              <button type="button" class="modal-secondary" (click)="loadServices(shop.id)">
+                Reintentar
+              </button>
+            } @else if (data.items.length === 0) {
+              <p>Aún no hay servicios publicados.</p>
+            } @else {
+              <ul>
+                @for (service of data.items; track service.id) {
+                  <li [class.is-cheapest]="service.isCheapest">
+                    <div>
+                      <strong>{{ service.name }}</strong>
+                      @if (service.isCheapest) {
+                        <em>Precio desde</em>
+                      }
+                      @if (service.isVip) {
+                        <em>VIP</em>
+                      }
+                      <small>
+                        {{ service.minutes }} min
+                        @if (service.description) {
+                          · {{ service.description }}
+                        }
+                      </small>
+                    </div>
+                    <b>{{ service.priceLabel }}</b>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </section>
 
         <div class="modal-actions">
           <button type="button" class="modal-primary" (click)="goToShop(shop)">

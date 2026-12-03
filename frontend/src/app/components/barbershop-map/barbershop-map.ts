@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
@@ -8,7 +9,8 @@ import {
   OnDestroy,
   Output,
   SimpleChanges,
-  ViewChild
+  ViewChild,
+  inject
 } from '@angular/core';
 
 import * as L from 'leaflet';
@@ -33,6 +35,12 @@ type ShopId = BarbershopDiscoveryItem['id'];
 })
 export class BarbershopMap
   implements AfterViewInit, OnChanges, OnDestroy {
+
+
+  private readonly cdr =
+    inject(ChangeDetectorRef);
+
+  private locationTimer?: ReturnType<typeof setTimeout>;
 
 
   // =====================================================
@@ -175,7 +183,11 @@ export class BarbershopMap
 
     this.renderBarbershops();
 
-    this.watchUserLocation();
+    // Después de la primera revisión de la vista (evita NG0100).
+    this.locationTimer = setTimeout(() => {
+      this.watchUserLocation();
+      this.cdr.detectChanges();
+    });
 
   }
 
@@ -204,6 +216,8 @@ export class BarbershopMap
 
 
   ngOnDestroy(): void {
+
+    clearTimeout(this.locationTimer);
 
     if (
       this.locationWatchId !== null
@@ -582,6 +596,8 @@ export class BarbershopMap
             this.locating =
               false;
 
+            this.cdr.detectChanges();
+
           },
 
 
@@ -635,6 +651,8 @@ export class BarbershopMap
                   'No pudimos acceder a tu ubicación.';
 
             }
+
+            this.cdr.detectChanges();
 
           },
 

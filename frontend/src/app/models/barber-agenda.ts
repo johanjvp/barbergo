@@ -18,7 +18,7 @@ export interface BarberAgendaProfile {
 export interface BarberAgendaBooking {
   id: number;
 
-  client_user_id: number;
+  client_user_id: number | null;
   client_name: string;
   client_phone: string | null;
 

@@ -1,3 +1,4 @@
+import { shopImage } from '../../utils/shop-image';
 import { CalendarButtons } from '../../components/calendar-buttons/calendar-buttons';
 import { CalendarEvent } from '../../utils/calendar';
 import { HomeAddress } from '../../components/home-address/home-address';
@@ -95,6 +96,8 @@ import {
 })
 export class BarbershopDetail
   implements OnInit {
+
+  readonly shopImage = shopImage;
 
 
   // =====================================================

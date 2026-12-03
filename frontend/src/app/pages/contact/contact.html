@@ -1,0 +1,119 @@
+<app-navbar></app-navbar>
+
+<main class="contact-page">
+  <div class="container">
+
+    <header class="intro">
+      <span class="eyebrow">CONTACTO</span>
+      <h1>Hablemos de <em>tu estilo.</em></h1>
+      <p>¿Tienes una duda, una idea o quieres sumar tu barbería? Escríbenos y te responderemos a tu correo.</p>
+    </header>
+
+    <div class="layout">
+
+      <!-- FORMULARIO -->
+      <section class="form-card">
+
+        @if (sent) {
+
+          <div class="success" role="status">
+            <i><app-icon name="check"></app-icon></i>
+            <h2>¡Mensaje enviado!</h2>
+            <p>Gracias por escribirnos. Te responderemos a <strong>{{ email }}</strong>.</p>
+            <button type="button" class="primary" (click)="writeAnother()">Escribir otro mensaje</button>
+          </div>
+
+        } @else {
+
+          <h2>Envíanos un mensaje</h2>
+
+          <form #form="ngForm" (ngSubmit)="send(form)" novalidate>
+
+            <div class="row">
+              <div class="field">
+                <label for="c-name">Nombre *</label>
+                <input id="c-name" name="name" autocomplete="name" maxlength="100" placeholder="Tu nombre" [(ngModel)]="name" required>
+              </div>
+              <div class="field">
+                <label for="c-email">Correo *</label>
+                <input id="c-email" name="email" type="email" autocomplete="email" maxlength="190" placeholder="tu@correo.com" [(ngModel)]="email" required>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="c-phone">Celular</label>
+                <input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Opcional" [(ngModel)]="phone">
+              </div>
+              <div class="field">
+                <label for="c-subject">Asunto *</label>
+                <select id="c-subject" name="subject" [(ngModel)]="subject" required>
+                  <option value="" disabled>Elige un tema</option>
+                  @for (topic of topics; track topic) {
+                    <option [value]="topic">{{ topic }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="c-message">Mensaje *</label>
+              <textarea id="c-message" name="message" rows="6" maxlength="2000" placeholder="Cuéntanos en qué te ayudamos" [(ngModel)]="message" required></textarea>
+              <small>{{ message.length }} / 2000</small>
+            </div>
+
+            <!-- campo trampa contra bots -->
+            <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" [(ngModel)]="website">
+
+            @if (error) { <div class="form-error" role="alert">{{ error }}</div> }
+
+            <button type="submit" class="primary" [disabled]="sending">
+              @if (sending) {
+                <span class="spinner" aria-hidden="true"></span> Enviando…
+              } @else {
+                Enviar mensaje <app-icon name="arrow-right"></app-icon>
+              }
+            </button>
+
+          </form>
+
+        }
+
+      </section>
+
+      <!-- LATERAL -->
+      <aside>
+
+        <div class="info-tile">
+          <i><app-icon name="pin"></app-icon></i>
+          <div>
+            <h3>Dónde estamos</h3>
+            <p>Barranquilla, Atlántico.</p>
+          </div>
+        </div>
+
+        <div class="info-tile">
+          <i><app-icon name="scissors"></app-icon></i>
+          <div>
+            <h3>¿Buscas una barbería?</h3>
+            <p><a routerLink="/barberias">Explora las disponibles</a> y reserva tu horario.</p>
+          </div>
+        </div>
+
+        <div class="faq">
+          <h3>Preguntas frecuentes</h3>
+          @for (item of faqs; track item.q) {
+            <details name="faq">
+              <summary>{{ item.q }}</summary>
+              <p>{{ item.a }}</p>
+            </details>
+          }
+        </div>
+
+      </aside>
+
+    </div>
+  </div>
+</main>
+
+<app-footer></app-footer>

@@ -10,6 +10,7 @@ import {
 
 import {
   Observable,
+  Subject,
   tap
 } from 'rxjs';
 
@@ -18,7 +19,9 @@ import {
   RegisterRequest,
   TokenResponse,
   UserMeResponse,
-  UserResponse
+  UserResponse,
+  ProfileUpdateRequest,
+  PasswordChangeRequest
 } from '../models/auth';
 
 
@@ -37,6 +40,43 @@ export class AuthService {
 
   private readonly tokenKey =
     'barbergo_access_token';
+
+
+  /** Avisa a la navbar cuando el usuario edita su perfil. */
+  readonly userUpdated$ =
+    new Subject<UserMeResponse>();
+
+
+  // =====================================================
+  // PERFIL
+  // =====================================================
+
+  updateProfile(
+    data: ProfileUpdateRequest
+  ): Observable<UserMeResponse> {
+
+    return this.http
+      .patch<UserMeResponse>(
+        `${this.apiUrl}/me`,
+        data
+      )
+      .pipe(
+        tap(user => this.userUpdated$.next(user))
+      );
+
+  }
+
+
+  changePassword(
+    data: PasswordChangeRequest
+  ): Observable<void> {
+
+    return this.http.put<void>(
+      `${this.apiUrl}/me/password`,
+      data
+    );
+
+  }
 
 
   // =====================================================

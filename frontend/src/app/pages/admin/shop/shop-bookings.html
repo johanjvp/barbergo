@@ -1,0 +1,97 @@
+<div class="shop-page">
+
+  <header>
+    <span class="eyebrow">Mi barbería</span>
+    <h1>Reservas</h1>
+    <p class="lead">Confirma, completa o cancela las citas de tu barbería.</p>
+  </header>
+
+  <nav class="chips" aria-label="Estado">
+    @for (tab of tabs; track tab.id) {
+      <a
+        class="chip"
+        [class.active]="status === tab.id"
+        routerLink="/admin/mi-barberia/reservas"
+        [queryParams]="tab.id === 'ALL' ? {} : { estado: tab.id }"
+      >
+        {{ tab.label }} @if (data) { ({{ data.counts[tab.id] }}) }
+      </a>
+    }
+  </nav>
+
+  <section class="card filters">
+    <label>Buscar
+      <input type="search" maxlength="80" placeholder="Cliente, barbero o servicio"
+             [(ngModel)]="search" (keyup.enter)="apply()" (search)="apply()">
+    </label>
+    <label>Barbero
+      <select [(ngModel)]="barberId" (ngModelChange)="apply()">
+        <option value="">Todos</option>
+        @for (barber of barbers; track barber.id) {
+          <option [ngValue]="barber.id">{{ barber.first_name }} {{ barber.last_name }}</option>
+        }
+      </select>
+    </label>
+    <label>Desde
+      <input type="date" [(ngModel)]="dateFrom" (ngModelChange)="apply()">
+    </label>
+    <label>Hasta
+      <input type="date" [(ngModel)]="dateTo" (ngModelChange)="apply()">
+    </label>
+  </section>
+
+  @if (message) { <div class="alert ok" role="status">{{ message }}</div> }
+  @if (error) { <div class="alert error" role="alert">{{ error }}</div> }
+
+  @if (loading && !data) {
+
+    <div class="card state">Cargando reservas…</div>
+
+  } @else if (data) {
+
+    @for (booking of data.items; track booking.id) {
+
+      <article class="card booking">
+        <div class="when">
+          <strong>{{ booking.start_at | date:'d/M' }}</strong>
+          <span>{{ booking.start_at | date:'h:mm a' }}</span>
+        </div>
+        <div class="who">
+          <strong>{{ booking.client_name }} @if (booking.is_guest) { <span class="badge">Invitado</span> }</strong>
+          <small>{{ booking.service_name }} · {{ booking.barber_name }}</small>
+          <small>{{ booking.client_phone || booking.client_email }}</small>
+        </div>
+        <div class="price">
+          {{ booking.service_price | currency:'COP':'symbol-narrow':'1.0-0' }}<br>
+          <span class="badge {{ booking.status_code }}">{{ booking.status_name }}</span>
+        </div>
+        <div class="actions">
+          @if (booking.status_code === 'PENDING') {
+            <button type="button" class="btn primary" [disabled]="busyId === booking.id" (click)="act(booking, 'confirm')">Confirmar</button>
+          }
+          @if (booking.status_code === 'CONFIRMED' || booking.status_code === 'IN_PROGRESS') {
+            <button type="button" class="btn primary" [disabled]="busyId === booking.id" (click)="act(booking, 'complete')">Completar</button>
+          }
+          @if (booking.status_code === 'PENDING' || booking.status_code === 'CONFIRMED') {
+            <button type="button" class="btn danger" [disabled]="busyId === booking.id" (click)="act(booking, 'cancel')">Cancelar</button>
+          }
+        </div>
+      </article>
+
+    } @empty {
+
+      <div class="card state">No hay reservas con estos filtros.</div>
+
+    }
+
+    @if (data.total > pageSize) {
+      <div class="pager">
+        <button type="button" class="btn" [disabled]="offset === 0" (click)="page(-1)">Anterior</button>
+        <span>{{ offset + 1 }}–{{ lastShown }} de {{ data.total }}</span>
+        <button type="button" class="btn" [disabled]="lastShown >= data.total" (click)="page(1)">Siguiente</button>
+      </div>
+    }
+
+  }
+
+</div>

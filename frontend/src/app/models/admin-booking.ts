@@ -14,7 +14,8 @@ export interface AdminBookingItem {
 
   id: number;
 
-  client_user_id: number;
+  /** null en las reservas hechas sin cuenta. */
+  client_user_id: number | null;
 
   client_first_name:
     string | null;

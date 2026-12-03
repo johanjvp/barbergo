@@ -38,7 +38,7 @@ class BarberAgendaBookingResponse(BaseModel):
 
     id: int
 
-    client_user_id: int
+    client_user_id: int | None = None
 
     client_name: str
 

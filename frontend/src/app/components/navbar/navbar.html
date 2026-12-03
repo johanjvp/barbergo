@@ -9,6 +9,8 @@
     <nav class="navigation" [class.show]="menuOpen" aria-label="Navegación principal">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link" (click)="closeMenu()">Inicio</a>
       <a routerLink="/barberias" routerLinkActive="active" class="nav-link" (click)="closeMenu()">Barberías</a>
+      <a routerLink="/tu-corte" routerLinkActive="active" class="nav-link" (click)="closeMenu()">Tu corte</a>
+      <a routerLink="/contacto" routerLinkActive="active" class="nav-link" (click)="closeMenu()">Contacto</a>
 
       @if (currentUser) {
         @if (isBarber) {
@@ -21,6 +23,7 @@
       <!-- acciones dentro del menú móvil -->
       <div class="mobile-actions">
         @if (currentUser) {
+          <a class="mobile-link" routerLink="/perfil" (click)="closeMenu()">Mi perfil</a>
           @if (hasAdminAccess) {
             <button type="button" class="mobile-link" (click)="goToAdminPanel(); closeMenu()">Panel administrativo</button>
           }
@@ -48,11 +51,13 @@
           </button>
         }
         <div class="user-session">
-          <div class="user-avatar">{{ userInitials }}</div>
-          <div class="user-information">
-            <span>MI CUENTA</span>
-            <strong>{{ userFullName }}</strong>
-          </div>
+          <a class="profile-link" routerLink="/perfil" routerLinkActive="active" title="Ver mi perfil" aria-label="Ir a mi perfil" (click)="closeMenu()">
+            <div class="user-avatar">{{ userInitials }}</div>
+            <div class="user-information">
+              <span>MI CUENTA</span>
+              <strong>{{ userFullName }}</strong>
+            </div>
+          </a>
           <button type="button" class="logout-button" (click)="logout()" title="Cerrar sesión" aria-label="Cerrar sesión"><app-icon name="power"></app-icon></button>
         </div>
       }

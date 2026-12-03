@@ -8,6 +8,7 @@ from datetime import (
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.dependencies.shop_access import can_manage_shop
 from app.core.exceptions import (
     BarbershopForbiddenError,
     BarbershopNotFoundError,
@@ -72,8 +73,7 @@ class ScheduleService:
         )
 
         is_owner = (
-            barbershop.owner_user_id
-            == current_user.id
+            can_manage_shop(db, barbershop, current_user)
         )
 
         if (
@@ -147,9 +147,7 @@ class ScheduleService:
         if (
             barbershop
             and
-            barbershop.owner_user_id
-            ==
-            current_user.id
+            can_manage_shop(db, barbershop, current_user)
         ):
 
             return barber

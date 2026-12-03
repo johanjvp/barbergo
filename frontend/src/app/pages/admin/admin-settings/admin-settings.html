@@ -121,6 +121,7 @@
     <!-- BARBERÍA -->
     <!-- =============================================== -->
 
+    @if (!shopMode) {
     <section class="barbershop-selector-card">
 
       <div class="selector-copy">
@@ -184,6 +185,7 @@
       </div>
 
     </section>
+    }
 
 
     <!-- =============================================== -->
@@ -346,6 +348,7 @@
       <!-- NAVEGACIÓN HORIZONTAL -->
       <!-- ============================================= -->
 
+      @if (!shopMode) {
       <nav
         class="settings-subnav"
         aria-label="Secciones de configuración"
@@ -400,6 +403,7 @@
         }
 
       </nav>
+      }
 
 
       <!-- ============================================= -->

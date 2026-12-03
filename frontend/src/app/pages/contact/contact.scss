@@ -1,0 +1,229 @@
+:host { display: block; }
+
+.contact-page {
+  min-height: 100vh;
+  padding: 56px 0 90px;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(20, 184, 166, .15), transparent 40%),
+    radial-gradient(circle at 0% 40%, rgba(251, 113, 133, .09), transparent 38%),
+    var(--bg);
+  color: var(--ink);
+}
+
+.container { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+
+.intro {
+  max-width: 640px;
+  margin-bottom: 40px;
+  animation: fade-up .6s var(--ease) both;
+
+  h1 { margin: 10px 0 14px; font-size: clamp(38px, 6vw, 64px); line-height: 1; }
+  em {
+    font-style: normal;
+    background: linear-gradient(100deg, #0d9488, #0284c7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  p { margin: 0; color: var(--muted); font-size: 18px; line-height: 1.6; }
+}
+
+.eyebrow { color: var(--primary-600); font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+
+.layout { display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px; align-items: start; }
+
+/* ---------- tarjetas ---------- */
+.form-card,
+.info-tile,
+.faq {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-card {
+  padding: 32px;
+  animation: fade-up .6s var(--ease) .1s both;
+  transition: border-color .3s var(--ease), box-shadow .3s var(--ease);
+
+  &:focus-within { border-color: var(--primary); box-shadow: var(--shadow-md); }
+
+  h2 { margin: 0 0 22px; font-size: 22px; }
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > * { animation: fade-up .6s var(--ease) .2s both; }
+  > :nth-child(2) { animation-delay: .3s; }
+  > :nth-child(3) { animation-delay: .4s; }
+}
+
+.info-tile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  transition: transform .3s var(--ease), border-color .3s var(--ease);
+
+  &:hover { transform: translateY(-4px); border-color: var(--primary); }
+  &:hover i { transform: rotate(-8deg) scale(1.08); }
+
+  i {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--grad-primary);
+    color: #fff;
+    font-size: 21px;
+    transition: transform .3s var(--ease);
+  }
+
+  h3 { margin: 0 0 2px; font-size: 15px; }
+  p { margin: 0; color: var(--muted); font-size: 14px; }
+  a { color: var(--primary-600); font-weight: 600; }
+}
+
+.faq {
+  padding: 22px;
+
+  h3 { margin: 0 0 8px; font-size: 17px; }
+
+  details { border-top: 1px solid var(--border); }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    font-size: 14px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+    transition: color .25s var(--ease);
+
+    &::-webkit-details-marker { display: none; }
+    &::after { content: "+"; color: var(--primary-600); font-size: 18px; line-height: 1; transition: transform .25s var(--ease); }
+    &:hover { color: var(--primary-600); }
+  }
+
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.6; animation: fade-up .3s var(--ease) both; }
+}
+
+/* ---------- formulario ---------- */
+form { display: flex; flex-direction: column; gap: 18px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  label { font-size: 13px; font-weight: 600; }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  input, select { height: 48px; }
+  textarea { padding: 12px 14px; resize: vertical; min-height: 130px; }
+  small { align-self: flex-end; color: var(--muted); font-size: 12px; }
+
+  .ng-invalid.ng-touched { border-color: var(--accent-text); }
+}
+
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.form-error {
+  padding: 11px 14px;
+  border: 1px solid rgba(225, 29, 72, .3);
+  border-radius: 12px;
+  background: rgba(225, 29, 72, .08);
+  color: var(--accent-text);
+  font-size: 13px;
+  animation: fade-up .3s var(--ease) both;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  align-self: flex-start;
+  height: 50px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 980px;
+  background: linear-gradient(120deg, #0d9488, #0284c7, #0d9488) 0 0 / 200% 100%;
+  box-shadow: 0 10px 24px -10px rgba(13, 148, 136, .7);
+  color: #fff;
+  font-weight: 700;
+  transition: background-position .5s var(--ease), box-shadow .3s var(--ease), transform .25s var(--ease);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-3px);
+    background-position: 100% 0;
+    box-shadow: 0 18px 34px -10px rgba(2, 132, 199, .75);
+  }
+
+  app-icon { transition: transform .25s var(--ease); }
+  &:hover app-icon { transform: translateX(4px); }
+  &:disabled { opacity: .7; cursor: default; }
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, .4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- enviado ---------- */
+.success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 0;
+  text-align: center;
+  animation: scale-in .4s var(--ease) both;
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: var(--grad-primary);
+    color: #fff;
+    font-size: 34px;
+  }
+
+  h2 { margin: 0 0 8px; }
+  p { margin: 0 0 24px; color: var(--muted); }
+  .primary { align-self: center; }
+}
+
+@media (max-width: 860px) {
+  .contact-page { padding-top: 28px; }
+  .layout, .row { grid-template-columns: 1fr; }
+  .form-card { padding: 22px 18px; }
+  .primary { align-self: stretch; }
+}

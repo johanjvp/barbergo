@@ -2994,6 +2994,7 @@ class AdminRepository:
                         CONCAT(
                             COALESCE(
                                 client.first_name,
+                                b.guest_name,
                                 ''
                             ),
                             ' ',
@@ -3010,6 +3011,7 @@ class AdminRepository:
                     LOWER(
                         COALESCE(
                             client.email,
+                            b.guest_email,
                             ''
                         )
                     )
@@ -3020,6 +3022,7 @@ class AdminRepository:
                     LOWER(
                         COALESCE(
                             client.phone,
+                            b.guest_phone,
                             ''
                         )
                     )
@@ -3192,7 +3195,7 @@ class AdminRepository:
         base_query = """
             FROM bookings b
 
-            INNER JOIN users client
+            LEFT JOIN users client
                 ON client.id =
                     b.client_user_id
 
@@ -3383,16 +3386,16 @@ class AdminRepository:
 
                         b.client_user_id,
 
-                        client.first_name
+                        COALESCE(client.first_name, b.guest_name)
                             AS client_first_name,
 
                         client.last_name
                             AS client_last_name,
 
-                        client.email
+                        COALESCE(client.email, b.guest_email)
                             AS client_email,
 
-                        client.phone
+                        COALESCE(client.phone, b.guest_phone)
                             AS client_phone,
 
 
@@ -3526,11 +3529,7 @@ class AdminRepository:
                         ),
 
                     "client_user_id":
-                        int(
-                            row[
-                                "client_user_id"
-                            ]
-                        ),
+                        row["client_user_id"],
 
                     "client_first_name":
                         row[
